@@ -13,14 +13,7 @@
             <h1>📚 AI文献管理系统</h1>
             <div class="api-settings">
                 <input type="password" id="apiKey" placeholder="请输入百炼平台API-Key">
-                <select id="modelId">
-                    <option value="qwen-max">qwen-max</option>
-                    <option value="qwen-plus">qwen-plus</option>
-                    <option value="qwen-turbo">qwen-turbo</option>
-                    <option value="qwen-long">qwen-long</option>
-                    <option value="qwen-vl-max">qwen-vl-max</option>
-                    <option value="qwen-audio-turbo">qwen-audio-turbo</option>
-                </select>
+                <input type="text" id="modelId" placeholder="模型ID，如：qwen-max">
                 <button id="saveApiKey" class="btn btn-secondary">保存设置</button>
             </div>
         </header>
@@ -70,13 +63,7 @@
                     <div class="form-row">
                         <div class="form-group">
                             <label for="paperCount">收集数量</label>
-                            <select id="paperCount">
-                                <option value="5" selected>5篇</option>
-                                <option value="10">10篇</option>
-                                <option value="15">15篇</option>
-                                <option value="20">20篇</option>
-                                <option value="30">30篇</option>
-                            </select>
+                            <input type="number" id="paperCount" value="5" min="1" max="50" placeholder="请输入收集数量">
                         </div>
                     </div>
                     
