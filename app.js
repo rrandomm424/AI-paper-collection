@@ -2,15 +2,17 @@ class PaperManager {
     constructor() {
         this.papers = this.loadPapers();
         this.apiKey = this.loadApiKey();
+        this.modelId = this.loadModelId();
         this.initEventListeners();
         this.renderPapers();
         this.initApiKeyDisplay();
+        this.initModelIdDisplay();
     }
 
     // 初始化事件监听
     initEventListeners() {
         // API-Key管理
-        document.getElementById('saveApiKey').addEventListener('click', () => this.saveApiKey());
+        document.getElementById('saveApiKey').addEventListener('click', () => this.saveSettings());
         
         // 文献收集
         document.getElementById('searchPapers').addEventListener('click', () => this.searchPapers());
@@ -32,23 +34,42 @@ class PaperManager {
         }
     }
 
+    // 初始化模型ID显示
+    initModelIdDisplay() {
+        if (this.modelId) {
+            document.getElementById('modelId').value = this.modelId;
+        }
+    }
+
     // 加载API-Key
     loadApiKey() {
         return localStorage.getItem('paperManager_apiKey') || '';
     }
 
-    // 保存API-Key
-    saveApiKey() {
+    // 加载模型ID
+    loadModelId() {
+        return localStorage.getItem('paperManager_modelId') || 'qwen-max';
+    }
+
+    // 保存设置（API-Key和模型ID）
+    saveSettings() {
         const apiKeyInput = document.getElementById('apiKey').value.trim();
-        if (!apiKeyInput) {
-            this.showNotification('请输入API-Key', 'warning');
-            return;
+        const modelIdInput = document.getElementById('modelId').value;
+
+        if (apiKeyInput) {
+            this.apiKey = apiKeyInput;
+            localStorage.setItem('paperManager_apiKey', apiKeyInput);
+            document.getElementById('apiKey').value = '';
         }
-        this.apiKey = apiKeyInput;
-        localStorage.setItem('paperManager_apiKey', apiKeyInput);
+
+        if (modelIdInput) {
+            this.modelId = modelIdInput;
+            localStorage.setItem('paperManager_modelId', modelIdInput);
+        }
+
         this.initApiKeyDisplay();
-        document.getElementById('apiKey').value = '';
-        this.showNotification('API-Key已保存到本地', 'success');
+        this.initModelIdDisplay();
+        this.showNotification('设置已保存到本地', 'success');
     }
 
     // 加载文献数据
@@ -133,7 +154,7 @@ class PaperManager {
                     'Authorization': `Bearer ${this.apiKey}`
                 },
                 body: JSON.stringify({
-                    model: 'qwen-max',
+                    model: this.modelId,
                     input: {
                         messages: [
                             {
@@ -171,9 +192,10 @@ class PaperManager {
     buildPrompt(keywords, year, ccfLevel, conference, paperCount) {
         let prompt = `请帮我查找关于"${keywords}"的学术文献。
 
-要求：
-1. 提供 ${paperCount} 篇最相关的文献
-2. 每篇文献需要包含以下信息：
+【重要要求】
+1. 必须严格遵守筛选条件，特别是年份限制！
+2. 提供 ${paperCount} 篇最相关的文献
+3. 每篇文献需要包含以下信息：
    - 中文标题（如果没有，请翻译英文标题）
    - 英文标题
    - 作者列表
@@ -184,27 +206,28 @@ class PaperManager {
    - 简短摘要（100-200字）
    - DOI或论文链接（如果有）
 
-3. 筛选条件：`;
+【严格筛选条件 - 必须遵守】`;
 
         if (year !== 'all') {
             if (year === '2020') {
-                prompt += `\n   - 发表年份：2020年及之前`;
+                prompt += `\n⚠️ 【年份强制限制】：只查找2020年及之前发表的文献，绝对不能包含2021年及之后的文献！`;
             } else {
-                prompt += `\n   - 发表年份：${year}年`;
+                prompt += `\n⚠️ 【年份强制限制】：只查找${year}年发表的文献，绝对不能包含其他年份的文献！`;
             }
         }
 
         if (ccfLevel !== 'all') {
-            prompt += `\n   - CCF等级：${ccfLevel}类`;
+            prompt += `\n⚠️ 【CCF等级限制】：只查找CCF-${ccfLevel}类的会议或期刊文献`;
         }
 
         if (conference) {
-            prompt += `\n   - 会议/期刊：${conference}`;
+            prompt += `\n⚠️ 【会议/期刊限制】：只查找在${conference}发表的文献`;
         }
 
         prompt += `
 
-4. 请以JSON数组格式返回结果，格式如下：
+【返回格式要求】
+请以JSON数组格式返回结果，格式如下：
 [
   {
     "titleCn": "中文标题",
@@ -220,12 +243,13 @@ class PaperManager {
   }
 ]
 
-请确保：
-- 只返回有效的JSON，不要包含其他文字说明
-- CCF等级严格使用"A"、"B"、"C"或"N/A"
-- 年份使用数字格式
-- 确保信息的准确性和相关性
-- 优先选择最近几年的高质量文献`;
+【最终检查清单】
+✅ 只返回有效的JSON，不要包含其他文字说明
+✅ CCF等级严格使用"A"、"B"、"C"或"N/A"
+✅ 年份使用数字格式
+✅ 确保信息的准确性和相关性
+${year !== 'all' ? '✅ 【关键！】所有文献必须严格符合指定的年份限制！' : ''}
+✅ 如果找不到符合所有筛选条件的文献，返回空数组[]`;
 
         return prompt;
     }
