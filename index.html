@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI文献管理系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航 -->
+        <header>
+            <h1>📚 AI文献管理系统</h1>
+            <div class="api-settings">
+                <input type="password" id="apiKey" placeholder="请输入百炼平台API-Key">
+                <button id="saveApiKey" class="btn btn-secondary">保存API-Key</button>
+            </div>
+        </header>
+
+        <!-- 主要内容区 -->
+        <main>
+            <!-- 文献收集区 -->
+            <section class="collection-section">
+                <h2>🔍 文献收集</h2>
+                <div class="search-form">
+                    <div class="form-group">
+                        <label for="keywords">关键词/研究方向</label>
+                        <textarea id="keywords" rows="3" placeholder="请输入研究方向或关键词，例如：大语言模型微调、计算机视觉目标检测..."></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="year">年份范围</label>
+                            <select id="year">
+                                <option value="all">全部年份</option>
+                                <option value="2026">2026年</option>
+                                <option value="2025">2025年</option>
+                                <option value="2024">2024年</option>
+                                <option value="2023">2023年</option>
+                                <option value="2022">2022年</option>
+                                <option value="2021">2021年</option>
+                                <option value="2020">2020年及之前</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ccfLevel">CCF等级</label>
+                            <select id="ccfLevel">
+                                <option value="all">全部等级</option>
+                                <option value="A">CCF-A类</option>
+                                <option value="B">CCF-B类</option>
+                                <option value="C">CCF-C类</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="conference">指定会议/期刊</label>
+                            <input type="text" id="conference" placeholder="例如：NeurIPS, CVPR, ACL...">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="paperCount">收集数量</label>
+                            <select id="paperCount">
+                                <option value="5">5篇</option>
+                                <option value="10" selected>10篇</option>
+                                <option value="15">15篇</option>
+                                <option value="20">20篇</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button id="searchPapers" class="btn btn-primary">🚀 开始收集文献</button>
+                </div>
+            </section>
+
+            <!-- 筛选区 -->
+            <section class="filter-section">
+                <h2>📋 文献筛选</h2>
+                <div class="filter-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="filterKeyword">关键词筛选</label>
+                            <input type="text" id="filterKeyword" placeholder="输入关键词...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterCCF">CCF等级</label>
+                            <select id="filterCCF">
+                                <option value="all">全部</option>
+                                <option value="A">CCF-A</option>
+                                <option value="B">CCF-B</option>
+                                <option value="C">CCF-C</option>
+                                <option value="N/A">未分类</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterConference">会议/期刊</label>
+                            <input type="text" id="filterConference" placeholder="输入会议/期刊名称...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="filterYear">年份</label>
+                            <select id="filterYear">
+                                <option value="all">全部</option>
+                                <option value="2026">2026</option>
+                                <option value="2025">2025</option>
+                                <option value="2024">2024</option>
+                                <option value="2023">2023</option>
+                                <option value="2022">2022</option>
+                                <option value="2021">2021</option>
+                                <option value="2020">2020及以前</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group full-width">
+                            <label for="filterFreeText">自由搜索</label>
+                            <input type="text" id="filterFreeText" placeholder="自由输入关键词搜索标题、摘要...">
+                        </div>
+                    </div>
+                    
+                    <div class="filter-actions">
+                        <button id="applyFilter" class="btn btn-primary">应用筛选</button>
+                        <button id="clearFilter" class="btn btn-secondary">清除筛选</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 文献列表区 -->
+            <section class="paper-list-section">
+                <div class="list-header">
+                    <h2>📖 文献列表 (<span id="paperCount">0</span>)</h2>
+                    <div class="list-actions">
+                        <button id="exportPapers" class="btn btn-secondary">导出文献</button>
+                        <button id="clearAllPapers" class="btn btn-danger">清空所有</button>
+                    </div>
+                </div>
+                
+                <div id="paperList" class="paper-list">
+                    <div class="empty-state">
+                        <p>暂无文献，请先使用收集功能添加文献</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 加载遮罩 -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="loading-content">
+                <div class="spinner"></div>
+                <p id="loadingText">正在收集文献，请稍候...</p>
+            </div>
+        </div>
+
+        <!-- 通知提示 -->
+        <div id="notification" class="notification hidden"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
