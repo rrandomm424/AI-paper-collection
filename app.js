@@ -37,7 +37,8 @@ class PaperManager {
     // 初始化模型ID显示
     initModelIdDisplay() {
         if (this.modelId) {
-            document.getElementById('modelId').value = this.modelId;
+            document.getElementById('modelId').placeholder = `已保存: ${this.modelId}`;
+            document.getElementById('modelId').value = '';
         }
     }
 
@@ -110,7 +111,13 @@ class PaperManager {
         const year = document.getElementById('year').value;
         const ccfLevel = document.getElementById('ccfLevel').value;
         const conference = document.getElementById('conference').value.trim();
-        const paperCount = document.getElementById('paperCount').value;
+        
+        let paperCount = parseInt(document.getElementById('paperCount').value);
+        if (isNaN(paperCount) || paperCount < 1) {
+            paperCount = 5;
+        } else if (paperCount > 50) {
+            paperCount = 50;
+        }
 
         if (!keywords) {
             this.showNotification('请输入研究方向或关键词', 'warning');
@@ -119,6 +126,11 @@ class PaperManager {
 
         if (!this.apiKey) {
             this.showNotification('请先保存API-Key', 'warning');
+            return;
+        }
+
+        if (!this.modelId) {
+            this.showNotification('请先保存模型ID', 'warning');
             return;
         }
 
